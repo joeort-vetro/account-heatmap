@@ -1,7 +1,8 @@
 <!doctype html>
+<meta charset="utf-8">
 <title>VETRO Pipeline Matrix</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap');
 
   :root {
     --bg: #f4f7f6;
@@ -17,6 +18,10 @@
     --accent-2: #2f6fa8;
     --warning: #c74a1a;
     --warning-tint: #fbe6da;
+    --on-seq-strong: #ffffff;
+    --rag-green: #146c3f; --rag-green-tint: #dcf2e5;
+    --rag-amber: #8a5a00; --rag-amber-tint: #fbefd2;
+    --rag-red: #b4322a; --rag-red-tint: #fbe1de;
     --seq-0: #eef3f2;
     --seq-1: #cbe3de;
     --seq-2: #9fcdc4;
@@ -41,6 +46,10 @@
       --accent-2: #6fa9dd;
       --warning: #ff8a52;
       --warning-tint: #3a2418;
+      --on-seq-strong: #0e1714;
+      --rag-green: #5fd39a; --rag-green-tint: #173a2a;
+      --rag-amber: #f0c050; --rag-amber-tint: #3a2f14;
+      --rag-red: #ff8a80; --rag-red-tint: #3d1c1a;
       --seq-0: #182823;
       --seq-1: #1c352f;
       --seq-2: #204a40;
@@ -65,6 +74,10 @@
     --accent-2: #6fa9dd;
     --warning: #ff8a52;
     --warning-tint: #3a2418;
+    --on-seq-strong: #0e1714;
+    --rag-green: #5fd39a; --rag-green-tint: #173a2a;
+    --rag-amber: #f0c050; --rag-amber-tint: #3a2f14;
+    --rag-red: #ff8a80; --rag-red-tint: #3d1c1a;
     --seq-0: #182823;
     --seq-1: #1c352f;
     --seq-2: #204a40;
@@ -79,7 +92,8 @@
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: 'Raleway', system-ui, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
     padding: 32px clamp(16px, 4vw, 48px) 64px;
     margin: 0;
   }
@@ -91,7 +105,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 70vh; gap: 16px; text-align: center;
   }
-  .gate h1 { font-family: 'Fraunces', Georgia, serif; font-size: 26px; margin: 0; }
+  .gate h1 { font-family: 'Raleway', system-ui, sans-serif; font-size: 26px; margin: 0; }
   .gate p { color: var(--ink-secondary); font-size: 14px; margin: 0; }
   .gate button {
     background: var(--accent); color: #fff; border: none; border-radius: 9px;
@@ -111,7 +125,7 @@
   }
 
   h1 {
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-weight: 600;
     font-size: 30px;
     letter-spacing: -0.01em;
@@ -126,7 +140,7 @@
   }
 
   .refresh-badge {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 12.5px;
     color: var(--ink-secondary);
     background: var(--surface);
@@ -168,7 +182,7 @@
   }
 
   .control-group button {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink-secondary);
@@ -187,7 +201,7 @@
   }
 
   select.quarter-select, select.owner-select {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink);
@@ -234,14 +248,13 @@
   table.matrix th, table.matrix td {
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
-    padding: 0;
   }
 
   table.matrix th:last-child, table.matrix td:last-child { border-right: none; }
   table.matrix tr:last-child td { border-bottom: none; }
 
   th.col-head {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 11.5px;
     font-weight: 500;
     color: var(--ink-secondary);
@@ -280,19 +293,21 @@
   td.cell.has-value:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
 
   .cell-amount {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Montserrat', system-ui, sans-serif;
     font-weight: 600;
     font-size: 13.5px;
     line-height: 1.3;
   }
 
   .cell-count {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Montserrat', system-ui, sans-serif;
     font-size: 11px;
     color: var(--ink-secondary);
   }
 
   td.cell.empty .cell-amount, td.cell.empty .cell-count { color: var(--ink-faint); }
+  td.cell.mid .cell-count { color: var(--ink); }
+  td.cell.strong .cell-amount, td.cell.strong .cell-count { color: var(--on-seq-strong); opacity: 1; }
 
   tr.totals-row td, tr.totals-row th {
     background: var(--surface-alt);
@@ -327,7 +342,7 @@
   }
 
   .empty-state .glyph {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -336,7 +351,7 @@
   }
 
   .empty-state h2 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: var(--ink);
@@ -376,14 +391,14 @@
   }
 
   .modal-head h2 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 19px;
     font-weight: 600;
     margin: 0 0 4px;
   }
 
   .modal-head .meta {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 12px;
     color: var(--ink-secondary);
   }
@@ -415,9 +430,9 @@
 
   .deal-name { font-weight: 500; }
   .deal-owner { color: var(--ink-secondary); font-size: 12px; }
-  .deal-amount { font-family: 'IBM Plex Mono', monospace; font-weight: 600; text-align: right; }
+  .deal-amount { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; text-align: right; }
   .deal-age {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Montserrat', system-ui, sans-serif;
     font-size: 11.5px;
     color: var(--ink-secondary);
     text-align: right;
@@ -429,7 +444,7 @@
     padding: 12px 22px;
     border-top: 1px solid var(--border);
     background: var(--surface-alt);
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Raleway', system-ui, sans-serif;
     font-size: 12px;
     color: var(--ink-secondary);
     display: flex;
@@ -440,6 +455,106 @@
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
   }
+
+  /* Section headings */
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .section-title { font-family: 'Raleway', system-ui, sans-serif; font-weight: 600; font-size: 20px; margin: 0; }
+  .section-sub { color: var(--ink-secondary); font-size: 13px; margin: 2px 0 0; }
+  .section + .section { margin-top: 32px; }
+  .link-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 500; color: var(--ink); cursor: pointer;
+  }
+  .link-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+  /* Pacing */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-bottom: 1px solid var(--border); }
+  .kpi { padding: 16px 20px; border-right: 1px solid var(--border); }
+  .kpi:last-child { border-right: none; }
+  .kpi.clickable { cursor: pointer; }
+  .kpi.clickable:hover { background: var(--surface-alt); }
+  .kpi-label { min-height: 2.7em; font-family: 'Raleway', system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); }
+  .kpi-value { font-family: 'Montserrat', system-ui, sans-serif; font-size: 22px; font-weight: 600; margin: 4px 0 2px; font-variant-numeric: tabular-nums lining-nums; }
+  .kpi-sub { font-size: 12px; color: var(--ink-secondary); }
+  .chart-wrap { position: relative; padding: 12px 16px 0; }
+  .chart-wrap svg { display: block; width: 100%; height: auto; }
+  .chart-wrap svg text { font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; fill: var(--ink-secondary); }
+  .chart-wrap svg text.end-label { font-weight: 600; fill: var(--ink); }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: var(--shadow); padding: 10px 12px; font-size: 12.5px; min-width: 240px; z-index: 5;
+  }
+  .tip .tip-head { font-family: 'Raleway', system-ui, sans-serif; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .tip .tip-row { display: grid; grid-template-columns: 14px 1fr auto auto; align-items: center; column-gap: 10px; padding: 2px 0; }
+  .tip .tip-row .k { font-family: 'Raleway', system-ui, sans-serif; color: var(--ink-secondary); }
+  .tip .tip-row .v { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; text-align: right; color: var(--ink); }
+  .tip .tip-row .v2 { font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; text-align: right; color: var(--ink-secondary); min-width: 40px; }
+  .tip .tip-row.now .k { color: var(--ink); font-weight: 700; }
+  .tip .tip-row .sw { display: block; width: 14px; height: 0; border-top: 2.5px solid var(--ink-faint); }
+  .tip .tip-sep { border-top: 1px solid var(--border); margin: 4px 0; }
+  .tip .tip-row.now { font-weight: 600; }
+  .chart-legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 8px 20px 14px; font-size: 12px; color: var(--ink-secondary); }
+  .chart-legend span.sw { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+  .footnote { font-size: 12px; color: var(--ink-secondary); padding: 10px 20px 14px; margin: 0; border-top: 1px solid var(--border); line-height: 1.5; }
+
+  .rag { display: inline-block; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-size: 12px; padding: 1px 7px; border-radius: 999px; }
+  .rag.green { color: var(--rag-green); background: var(--rag-green-tint); }
+  .rag.amber { color: var(--rag-amber); background: var(--rag-amber-tint); }
+  .rag.red { color: var(--rag-red); background: var(--rag-red-tint); }
+  details.collapse > summary {
+    list-style: none; cursor: pointer; padding: 12px 20px; border-top: 1px solid var(--border);
+    font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px;
+  }
+  details.collapse > summary::-webkit-details-marker { display: none; }
+  details.collapse > summary::before {
+    content: ''; width: 7px; height: 7px; flex: none; margin: 0 4px 0 2px;
+    border-right: 2px solid var(--ink-secondary); border-bottom: 2px solid var(--ink-secondary);
+    transform: rotate(-45deg); transition: transform 0.15s ease;
+  }
+  details.collapse[open] > summary::before { transform: rotate(45deg); }
+  details.collapse > summary:hover { background: var(--surface-alt); }
+  details.collapse > summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+  details.collapse > summary .hint { font-weight: 400; color: var(--ink-secondary); font-size: 12px; }
+  .credit { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; font-size: 11.5px; color: var(--ink-secondary); }
+  .credit a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-secondary); text-decoration: none; }
+  .credit a:hover { color: var(--ink); }
+  .credit img { height: 16px; width: auto; display: block; }
+  .credit .logo-dark { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .credit .logo-light { display: none; } :root:not([data-theme="light"]) .credit .logo-dark { display: block; } }
+  :root[data-theme="dark"] .credit .logo-light { display: none; }
+  :root[data-theme="dark"] .credit .logo-dark { display: block; }
+
+  /* Data table (sort / search / filter) */
+  .dt-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .dt-toolbar input[type=search], .dt-toolbar select {
+    font-family: 'Raleway', system-ui, sans-serif; font-size: 12.5px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
+  }
+  .dt-toolbar input[type=search] { min-width: 200px; flex: 1 1 200px; }
+  .dt-summary { margin-left: auto; font-family: 'Montserrat', system-ui, sans-serif; font-size: 12px; color: var(--ink-secondary); white-space: nowrap; }
+  .dt-scroll { overflow: auto; }
+  table.dt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums lining-nums; }
+  table.dt th { position: sticky; top: 0; background: var(--surface-alt); text-align: left; border-bottom: 1px solid var(--border); padding: 0; z-index: 1; }
+  table.dt th.num, table.dt td.num { text-align: right; }
+  table.dt th button {
+    all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; padding: 9px 12px;
+    font-family: 'Raleway', system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary);
+  }
+  table.dt th button:hover, table.dt th[aria-sort] button { color: var(--ink); }
+  table.dt th button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+  table.dt th .arrow { display: inline-block; width: 1em; }
+  table.dt td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.dt td.num { font-family: 'Montserrat', system-ui, sans-serif; white-space: nowrap; }
+  table.dt td .sub { display: block; color: var(--ink-secondary); font-size: 11.5px; }
+  table.dt td.warn { color: var(--warning); font-weight: 600; }
+  table.dt tr.clickable { cursor: pointer; }
+  table.dt tbody tr:hover td { background: var(--surface-alt); }
+  table.dt tr.is-anchor td { font-weight: 600; }
+  table.dt a { color: var(--accent-strong); text-decoration: none; }
+  table.dt a:hover { text-decoration: underline; }
+  .dt-empty { padding: 28px; text-align: center; color: var(--ink-secondary); font-size: 13px; }
+  .modal { max-width: 1040px; }
+  .modal .dt-scroll { max-height: 62vh; }
 
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -473,6 +588,14 @@
     <button class="sign-out" id="signOutBtn">Sign out</button>
   </div>
 
+  <section class="section">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Open pipeline by stage and age</h2>
+      <p class="section-sub">Filtered by close-date quarter. Click any cell or total for the deals behind it.</p>
+    </div>
+    <button class="link-btn" id="allDealsBtn">Deal list</button>
+  </div>
   <div class="card">
     <div class="table-scroll">
       <table class="matrix" id="matrixTable" aria-live="polite"></table>
@@ -490,6 +613,42 @@
       <span>low &rarr; high</span>
     </div>
   </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Bookings pacing</h2>
+        <p class="section-sub" id="pacingSub"></p>
+      </div>
+      <div class="control-group" id="unitControl" role="group" aria-label="Pacing units">
+        <button data-unit="usd" class="active">$</button>
+        <button data-unit="pct">% of ending value</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpis" id="pacingKpis"></div>
+      <div class="chart-wrap" id="pacingWrap">
+        <svg id="pacingChart" viewBox="0 0 1000 300" role="img" aria-label="Cumulative closed-won bookings by days left in quarter"></svg>
+        <div class="tip" id="pacingTip" hidden></div>
+      </div>
+      <div class="chart-legend" id="pacingLegend"></div>
+      <details class="collapse" id="pacingDetails">
+        <summary>Quarter detail <span class="hint">6 quarters &middot; click a row for its deals</span></summary>
+        <div id="pacingTable"></div>
+      </details>
+      <p class="footnote" id="pacingNote">Actuals = the Bookings page's closed-won rows (same nightly pull, same definitions): New Business = New Business Pipe closed won; Expansion = Expansion Pipe closed-won Upsell plus Renewal Pipe Mid-Contract/Upsell net recurring change. Excludes renewals, price increases, downgrades and future-dated closes. Quarters are calendar quarters on close date, lined up by days left so quarter-end pushes align. % of ending value = cumulative bookings &divide; the quarter's final bookings; the current quarter is left out of the % view until plan is loaded, then shows % to plan. Flags: green = at or ahead of the comparison, amber = up to 15% behind, red = more than 15% behind. Projection = booked to date &divide; the share of final bookings the prior 5 quarters had reached with the same days left; it is a run-rate, not a forecast.</p>
+    </div>
+  </section>
+
+  <footer class="credit">
+    <span>Prepared by</span>
+    <a href="https://www.revopsinflection.com" target="_blank" rel="noopener" aria-label="RevOps Inflection, www.revopsinflection.com">
+      <img class="logo-light" src="ri-logo-black.png" alt="RevOps Inflection">
+      <img class="logo-dark" src="ri-logo-white.png" alt="RevOps Inflection">
+      <span>www.revopsinflection.com</span>
+    </a>
+  </footer>
 </div>
 
 <div class="overlay" id="overlay" hidden>
@@ -531,6 +690,10 @@
 
   var state = {
     deals: [],
+    bookings: [],
+    targets: [],
+    pacingUnit: 'usd',
+    hoverQuarter: null,
     lastRefresh: null,
     pipeline: 'combined',
     quarter: null,
@@ -547,6 +710,7 @@
   function el(tag, attrs, children) {
     var e = document.createElement(tag);
     if (attrs) for (var k in attrs) {
+      if (attrs[k] === undefined || attrs[k] === null) continue;
       if (k === 'class') e.className = attrs[k];
       else if (k === 'html') e.innerHTML = attrs[k];
       else e.setAttribute(k, attrs[k]);
@@ -567,10 +731,47 @@
       ageBucket: r.age_bucket,
       ageDays: r.age_days,
       amount: Number(r.amount) || 0,
+      closeDate: r.close_date,
       closeQuarter: r.close_quarter,
       ownerName: r.owner_name || 'Unassigned'
     };
   }
+
+  // Closed-won actuals come from bookings_deals (written nightly by
+  // pull-hubspot-bookings.mjs for bookings.html). Reusing those rows keeps one
+  // definition of "bookings" across both pages. motion new_logo maps to the
+  // matrix's new_business pipeline toggle.
+  function rowToBooking(r) {
+    var ms = Date.parse(r.close_date);
+    return {
+      id: r.hubspot_deal_id,
+      dealName: r.deal_name,
+      companyName: r.company_name || '',
+      pipeline: r.motion === 'new_logo' ? 'new_business' : 'expansion',
+      amount: Number(r.amount) || 0,
+      closeDate: r.close_date,
+      closeMs: ms,
+      quarter: qOf(ms),
+      ownerName: r.owner_name || 'Unassigned'
+    };
+  }
+
+  // ---- Calendar-quarter helpers (UTC, matching the pulls' close_quarter) ----
+  var DAY = 86400000;
+  function qOf(ms) { var d = new Date(ms); return d.getUTCFullYear() + '-Q' + (Math.floor(d.getUTCMonth() / 3) + 1); }
+  function qStart(key) { var p = key.split('-Q'); return Date.UTC(+p[0], (+p[1] - 1) * 3, 1); }
+  function qShift(key, n) { var p = key.split('-Q'); var i = (+p[0]) * 4 + (+p[1] - 1) + n; return Math.floor(i / 4) + '-Q' + (i % 4 + 1); }
+  function qLen(key) { return Math.round((qStart(qShift(key, 1)) - qStart(key)) / DAY); }
+  function qShort(key) { var p = key.split('-Q'); return 'Q' + p[1] + "'" + p[0].slice(2); }
+  function dayOfQ(ms, key) { return Math.floor((ms - qStart(key)) / DAY) + 1; }
+  var CURRENT_Q = qOf(Date.now());
+  var PIPELINE_LABEL = { new_business: 'New Business', expansion: 'Expansion' };
+  var HUBSPOT_DEAL_URL = 'https://app.hubspot.com/contacts/8186371/record/0-3/';
+  function fmtDate(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
+  function fmtPct(x) { return x == null || !isFinite(x) ? '—' : Math.round(x * 100) + '%'; }
 
   function filteredDeals() {
     return state.deals.filter(function (d) {
@@ -623,7 +824,7 @@
     }
     qSel.value = state.quarter || '';
 
-    var owners = Array.from(new Set(state.deals.map(function (d) { return d.ownerName; }).filter(Boolean))).sort();
+    var owners = Array.from(new Set(state.deals.concat(state.bookings).map(function (d) { return d.ownerName; }).filter(Boolean))).sort();
     var oSel = document.getElementById('ownerSelect');
     var prevOwner = oSel.value;
     oSel.innerHTML = '';
@@ -670,7 +871,7 @@
         var hasValue = c.count > 0;
         var step = shadeStep(c.amount, maxCell);
         var td = el('td', {
-          class: 'cell' + (hasValue ? ' has-value' : ' empty'),
+          class: 'cell' + (hasValue ? ' has-value' : ' empty') + (step >= 4 ? ' strong' : (step === 3 ? ' mid' : '')),
           style: hasValue ? 'background:' + SEQ_STEPS[step] : '',
           tabindex: hasValue ? '0' : '-1',
           role: hasValue ? 'button' : undefined,
@@ -792,35 +993,493 @@
     return days + (days === 1 ? ' day' : ' days');
   }
 
-  function openDrillDown(stage, bucket, deals, totalAmount) {
-    var overlay = document.getElementById('overlay');
+  // ---- Generic data table: click-to-sort headers, free-text search, a
+  // dropdown filter per categorical column, live count/sum, CSV export. Used by
+  // every drill-down and by the pacing quarter table.
+  // column: {key, label, type: 'text'|'money'|'num'|'date'|'pct', filter, value(row), render(row) -> Node, cls(row)}
+  function dataTable(container, opts) {
+    var cols = opts.columns;
+    var t = { sortKey: opts.sort ? opts.sort.key : null, sortDir: opts.sort ? opts.sort.dir : 1, q: '', filters: {} };
+    var val = function (c, r) { return c.value ? c.value(r) : r[c.key]; };
+    container.innerHTML = '';
+
+    var toolbar = el('div', { class: 'dt-toolbar' });
+    if (opts.search !== false) {
+      var search = el('input', { type: 'search', placeholder: opts.searchPlaceholder || 'Search', 'aria-label': 'Search table' });
+      search.addEventListener('input', function () { t.q = search.value.trim().toLowerCase(); draw(); });
+      toolbar.appendChild(search);
+    }
+    cols.filter(function (c) { return c.filter; }).forEach(function (c) {
+      var vals = Array.from(new Set(opts.rows.map(function (r) { return val(c, r); }).filter(function (v) { return v !== '' && v != null; }))).sort();
+      if (vals.length < 2) return;
+      var sel = el('select', { 'aria-label': 'Filter by ' + c.label });
+      sel.appendChild(el('option', { value: '' }, [document.createTextNode('All ' + c.label.toLowerCase())]));
+      vals.forEach(function (v) { sel.appendChild(el('option', { value: v }, [document.createTextNode(v)])); });
+      sel.addEventListener('change', function () { t.filters[c.key] = sel.value; draw(); });
+      toolbar.appendChild(sel);
+    });
+    var summary = el('span', { class: 'dt-summary' });
+    toolbar.appendChild(summary);
+    var csvBtn = el('button', { class: 'link-btn', type: 'button' }, [document.createTextNode('CSV')]);
+    toolbar.appendChild(csvBtn);
+    container.appendChild(toolbar);
+
+    var scroll = el('div', { class: 'dt-scroll' });
+    var table = el('table', { class: 'dt' });
+    var thead = el('thead'), hr = el('tr');
+    cols.forEach(function (c) {
+      var isNum = c.type === 'money' || c.type === 'num' || c.type === 'pct';
+      var btn = el('button', { type: 'button' }, [document.createTextNode(c.label), el('span', { class: 'arrow' })]);
+      var th = el('th', { class: isNum ? 'num' : '', scope: 'col' }, [btn]);
+      btn.addEventListener('click', function () {
+        if (t.sortKey === c.key) t.sortDir = -t.sortDir;
+        else { t.sortKey = c.key; t.sortDir = (isNum || c.type === 'date') ? -1 : 1; }
+        draw();
+      });
+      c._th = th;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    var tbody = el('tbody');
+    table.appendChild(thead); table.appendChild(tbody);
+    scroll.appendChild(table);
+    container.appendChild(scroll);
+
+    var current = [];
+    function rowsNow() {
+      var rows = opts.rows.filter(function (r) {
+        for (var k in t.filters) {
+          if (!t.filters[k]) continue;
+          var c = cols.find(function (x) { return x.key === k; });
+          if (String(val(c, r)) !== t.filters[k]) return false;
+        }
+        if (!t.q) return true;
+        return cols.some(function (c) {
+          var v = val(c, r);
+          return v != null && String(c.type === 'date' ? fmtDate(v) : v).toLowerCase().indexOf(t.q) !== -1;
+        }) || (opts.searchExtra && opts.searchExtra(r).toLowerCase().indexOf(t.q) !== -1);
+      });
+      if (t.sortKey) {
+        var sc = cols.find(function (x) { return x.key === t.sortKey; });
+        rows.sort(function (a, b) {
+          var x = val(sc, a), y = val(sc, b);
+          if (sc.type === 'date') { x = x ? Date.parse(x) : -Infinity; y = y ? Date.parse(y) : -Infinity; }
+          if (x == null) return 1; if (y == null) return -1;
+          if (typeof x === 'string') return x.localeCompare(y) * t.sortDir;
+          return (x - y) * t.sortDir;
+        });
+      }
+      return rows;
+    }
+    function cellText(c, r) {
+      var v = val(c, r);
+      if (v == null || v === '') return '—';
+      if (c.type === 'money') return fmtMoney.format(v);
+      if (c.type === 'date') return fmtDate(v);
+      if (c.type === 'pct') return fmtPct(v);
+      return String(v);
+    }
+    function draw() {
+      current = rowsNow();
+      cols.forEach(function (c) {
+        var on = c.key === t.sortKey;
+        if (on) c._th.setAttribute('aria-sort', t.sortDir === 1 ? 'ascending' : 'descending'); else c._th.removeAttribute('aria-sort');
+        c._th.querySelector('.arrow').textContent = on ? (t.sortDir === 1 ? ' ↑' : ' ↓') : '';
+      });
+      tbody.innerHTML = '';
+      if (!current.length) {
+        tbody.appendChild(el('tr', {}, [el('td', { colspan: String(cols.length) }, [text('div', 'dt-empty', 'No rows match')])]));
+      }
+      current.forEach(function (r) {
+        var tr = el('tr', { class: (opts.onRowClick ? 'clickable ' : '') + (opts.rowClass ? opts.rowClass(r) : '') });
+        cols.forEach(function (c) {
+          var isNum = c.type === 'money' || c.type === 'num' || c.type === 'pct';
+          var td = el('td', { class: (isNum ? 'num ' : '') + (c.cls ? c.cls(r) : '') });
+          if (c.render) td.appendChild(c.render(r)); else td.textContent = cellText(c, r);
+          tr.appendChild(td);
+        });
+        if (opts.onRowClick) tr.addEventListener('click', function (e) { if (!e.target.closest('a')) opts.onRowClick(r); });
+        if (opts.onRowHover) {
+          tr.addEventListener('mouseenter', function () { opts.onRowHover(r); });
+          tr.addEventListener('mouseleave', function () { opts.onRowHover(null); });
+        }
+        tbody.appendChild(tr);
+      });
+      var s = current.length + ' of ' + opts.rows.length + ' ' + (opts.noun || 'rows');
+      if (opts.sumKey) s += ' · ' + fmtMoney.format(current.reduce(function (a, r) { return a + (r[opts.sumKey] || 0); }, 0));
+      summary.textContent = s;
+    }
+    csvBtn.addEventListener('click', function () {
+      var esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var lines = [cols.map(function (c) { return esc(c.label); }).join(',')];
+      current.forEach(function (r) { lines.push(cols.map(function (c) { var v = val(c, r); return esc(c.type === 'date' && v ? String(v).slice(0, 10) : v); }).join(',')); });
+      var a = el('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: (opts.fileName || 'vetro-deals') + '.csv' });
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    draw();
+  }
+
+  function dealLink(r) {
+    var a = el('a', { href: HUBSPOT_DEAL_URL + encodeURIComponent(r.id), target: '_blank', rel: 'noopener' }, [document.createTextNode(r.dealName)]);
+    return a;
+  }
+
+  function filterMeta(extra) {
+    var parts = [state.pipeline === 'combined' ? 'Combined' : PIPELINE_LABEL[state.pipeline]];
+    if (extra) parts.push(extra);
+    if (state.owner) parts.push(state.owner);
+    return parts.join(' · ');
+  }
+
+  function openModal(title, meta, tableOpts) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMeta').textContent = meta;
+    dataTable(document.getElementById('modalBody'), tableOpts);
+    document.getElementById('modalFoot').hidden = true;
+    document.getElementById('overlay').hidden = false;
+    var s = document.querySelector('#modalBody input[type=search]');
+    if (s) s.focus();
+  }
+
+  var OPEN_DEAL_COLUMNS = [
+    { key: 'dealName', label: 'Deal', type: 'text', render: dealLink },
+    { key: 'pipeline', label: 'Pipeline', type: 'text', filter: true, value: function (r) { return PIPELINE_LABEL[r.pipeline]; } },
+    { key: 'stageLabel', label: 'Stage', type: 'text', filter: true },
+    { key: 'ownerName', label: 'Owner', type: 'text', filter: true },
+    { key: 'closeDate', label: 'Close date', type: 'date', cls: function (r) { return r.closeDate && Date.parse(r.closeDate) < Date.now() ? 'warn' : ''; } },
+    { key: 'ageDays', label: 'Age (days)', type: 'num', cls: function (r) { return r.ageDays >= 226 ? 'warn' : ''; } },
+    { key: 'amount', label: 'Amount', type: 'money' }
+  ];
+
+  var BOOKING_COLUMNS = [
+    { key: 'dealName', label: 'Deal', type: 'text', render: dealLink },
+    { key: 'companyName', label: 'Company', type: 'text' },
+    { key: 'pipeline', label: 'Motion', type: 'text', filter: true, value: function (r) { return PIPELINE_LABEL[r.pipeline]; } },
+    { key: 'ownerName', label: 'Owner', type: 'text', filter: true },
+    { key: 'closeDate', label: 'Close date', type: 'date' },
+    { key: 'amount', label: 'Amount', type: 'money' }
+  ];
+
+  function openDrillDown(stage, bucket, deals) {
     var stageLabel = stage === 'all stages' ? 'All stages' : stage;
     var bucketLabel = bucket === 'all ages' ? 'all ages' : (bucket + ' days');
-    document.getElementById('modalTitle').textContent = stageLabel + ' · ' + bucketLabel;
-    var pipelineLabel = state.pipeline === 'combined' ? 'Combined' : (state.pipeline === 'new_business' ? 'New Business' : 'Expansion');
-    var metaParts = [pipelineLabel, state.quarter ? state.quarter : 'all quarters'];
-    if (state.owner) metaParts.push(state.owner);
-    document.getElementById('modalMeta').textContent = metaParts.join(' · ');
+    openModal(stageLabel + ' · ' + bucketLabel, filterMeta(state.quarter ? 'closing ' + state.quarter : 'all close quarters'), {
+      columns: OPEN_DEAL_COLUMNS, rows: deals, sort: { key: 'ageDays', dir: -1 }, sumKey: 'amount', noun: 'deals',
+      searchPlaceholder: 'Search deal, owner, stage…', fileName: 'vetro-open-deals'
+    });
+  }
 
-    var sorted = deals.slice().sort(function (a, b) { return b.ageDays - a.ageDays; });
-    var body = document.getElementById('modalBody');
-    body.innerHTML = '';
-    sorted.forEach(function (d) {
-      body.appendChild(el('div', { class: 'deal-row' }, [
-        el('div', {}, [
-          text('div', 'deal-name', d.dealName),
-          text('div', 'deal-owner', d.ownerName)
-        ]),
-        text('div', 'deal-age' + (d.ageDays >= 226 ? ' old' : ''), ageLabel(d.ageDays)),
-        text('div', 'deal-amount', fmtMoney.format(d.amount)),
-        text('div', 'deal-age', '')
-      ]));
+  function openBookings(title, rows) {
+    openModal(title, filterMeta('closed won'), {
+      columns: BOOKING_COLUMNS, rows: rows, sort: { key: 'closeDate', dir: -1 }, sumKey: 'amount', noun: 'deals',
+      searchPlaceholder: 'Search deal, company, owner…', fileName: 'vetro-closed-won'
+    });
+  }
+
+  // ---- Pacing ----
+  // Quarters are lined up by DAYS LEFT (not days elapsed) so the quarter-end
+  // push lands in the same place for 90-, 91- and 92-day quarters.
+  // Units: 'usd' = cumulative $; 'pct' = cumulative $ / the quarter's ending
+  // value. Ending value = final bookings for closed quarters; for the current
+  // quarter it is plan (matrix_targets) when loaded, else the prior-5 avg final.
+  function filteredBookings() {
+    return state.bookings.filter(function (b) {
+      if (state.pipeline !== 'combined' && b.pipeline !== state.pipeline) return false;
+      if (state.owner && b.ownerName !== state.owner) return false;
+      return true;
+    });
+  }
+
+  // Plan for a quarter under the current pipeline/owner filters, or null.
+  // matrix_targets rows: {quarter: '2026-Q4', motion: 'new_business'|'expansion', owner_name: null|'Name', amount}
+  // Company-level rows have owner_name null; an owner filter uses that owner's rows only.
+  function targetFor(qKey) {
+    var rows = state.targets.filter(function (t) {
+      if (t.quarter !== qKey) return false;
+      if (state.pipeline !== 'combined' && t.motion !== state.pipeline) return false;
+      return state.owner ? t.owner_name === state.owner : !t.owner_name;
+    });
+    if (!rows.length) return null;
+    return rows.reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0);
+  }
+
+  function pacingModel() {
+    var anchor = state.quarter && state.quarter <= CURRENT_Q ? state.quarter : CURRENT_Q;
+    var inProgress = anchor === CURRENT_Q;
+    var rows = filteredBookings();
+    var quarters = [0, -1, -2, -3, -4, -5].map(function (n) {
+      var key = qShift(anchor, n), len = qLen(key);
+      var deals = rows.filter(function (b) { return b.quarter === key; });
+      var daily = new Array(len + 1).fill(0);
+      deals.forEach(function (b) { daily[Math.min(len, Math.max(1, dayOfQ(b.closeMs, key)))] += b.amount; });
+      var cum = [0];
+      for (var d = 1; d <= len; d++) cum[d] = cum[d - 1] + daily[d];
+      var lastDay = key === CURRENT_Q ? Math.min(len, dayOfQ(Date.now(), key)) : len;
+      var nb = 0, ex = 0;
+      deals.forEach(function (b) { if (b.pipeline === 'new_business') nb += b.amount; else ex += b.amount; });
+      return {
+        key: key, isAnchor: n === 0, len: len, lastDay: lastDay, complete: lastDay === len, deals: deals, cum: cum,
+        daysLeftNow: len - lastDay, final: cum[lastDay], count: deals.length, newBiz: nb, expansion: ex, plan: targetFor(key),
+        // cumulative $ with `dl` days left (clamped to what has happened so far)
+        atDL: function (dl) { var dd = len - dl; return cum[Math.max(0, Math.min(dd, lastDay))]; }
+      };
+    });
+    var cur = quarters[0], priors = quarters.slice(1);
+    var dl = cur.daysLeftNow;
+    priors.forEach(function (q) { q.ending = q.final; });
+    var avgFinal = priors.reduce(function (a, q) { return a + q.final; }, 0) / priors.length;
+    cur.endingIsPlan = cur.plan != null;
+    // An in-progress quarter has no ending value until plan is loaded, so it
+    // gets no % (no proxy denominator): ending stays null and its % reads as '—'.
+    cur.ending = cur.endingIsPlan ? cur.plan : (cur.complete ? cur.final : null);
+    cur.hasPct = cur.ending != null;
+    quarters.forEach(function (q) { q.pctAtDL = function (d) { return q.ending ? q.atDL(d) / q.ending : null; }; });
+    var avgAtDL = function (d) { return priors.reduce(function (a, q) { return a + q.atDL(d); }, 0) / priors.length; };
+    var avgPctAtDL = function (d) {
+      var xs = priors.filter(function (q) { return q.ending; });
+      return xs.length ? xs.reduce(function (a, q) { return a + q.pctAtDL(d); }, 0) / xs.length : null;
+    };
+    var sumAt = priors.reduce(function (a, q) { return a + q.atDL(dl); }, 0);
+    var sumFinal = priors.reduce(function (a, q) { return a + q.final; }, 0);
+    var shareByDL = sumFinal ? sumAt / sumFinal : null;
+    var projection = inProgress && shareByDL && shareByDL >= 0.1 ? cur.final / shareByDL : null;
+    var openPipe = state.deals.filter(function (d) {
+      if (state.pipeline !== 'combined' && d.pipeline !== state.pipeline) return false;
+      if (state.owner && d.ownerName !== state.owner) return false;
+      return d.closeQuarter === anchor;
+    });
+    return {
+      anchor: anchor, inProgress: inProgress, dl: dl, quarters: quarters, cur: cur, priors: priors,
+      avgFinal: avgFinal, avgAtDL: avgAtDL, avgPctAtDL: avgPctAtDL, shareByDL: shareByDL,
+      projection: projection, openPipe: openPipe
+    };
+  }
+
+  function kpi(label, value, sub, onClick) {
+    var subNode = el('div', { class: 'kpi-sub' }, (Array.isArray(sub) ? sub : [sub]).map(function (x) {
+      return typeof x === 'string' ? document.createTextNode(x) : x;
+    }));
+    var k = el('div', { class: 'kpi' + (onClick ? ' clickable' : ''), tabindex: onClick ? '0' : undefined, role: onClick ? 'button' : undefined }, [
+      text('div', 'kpi-label', label), text('div', 'kpi-value', value), subNode
+    ]);
+    if (onClick) {
+      k.addEventListener('click', onClick);
+      k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } });
+    }
+    return k;
+  }
+
+  // RAG pill: green = at/ahead, amber = up to 15% behind, red = more than 15% behind.
+  // Arrow + word carry the meaning too, so it never relies on color alone.
+  function ragPill(a, b, suffix) {
+    if (b == null || a == null) return document.createTextNode('');
+    if (!b) return document.createTextNode(a ? 'nothing to compare' : 'flat');
+    var p = (a - b) / b;
+    var rag = p >= 0 ? 'green' : (p >= -0.15 ? 'amber' : 'red');
+    return el('span', { class: 'rag ' + rag }, [document.createTextNode(
+      (p >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(p * 100)) + '% ' + (p >= 0 ? 'ahead' : 'behind') + (suffix || ''))]);
+  }
+
+  function dlLabel(n) { return n + (n === 1 ? ' day left' : ' days left'); }
+
+  function renderPacing() {
+    var m = pacingModel(), cur = m.cur, prev = m.priors[0];
+    var pct = state.pacingUnit === 'pct';
+    var endingLabel = cur.endingIsPlan ? 'plan' : 'final';
+    var atLabel = m.inProgress ? 'at ' + dlLabel(m.dl) : 'at quarter end';
+    document.getElementById('pacingSub').textContent =
+      qShort(m.anchor) + ' closed-won vs the prior 5 quarters, lined up by days left · ' + filterMeta();
+
+    var curPct = cur.ending ? cur.final / cur.ending : null;
+    var avg$ = m.avgAtDL(m.dl), avgPct = m.avgPctAtDL(m.dl);
+    var prevPct = prev.pctAtDL(m.dl);
+
+    var kpis = document.getElementById('pacingKpis');
+    kpis.innerHTML = '';
+    kpis.appendChild(kpi('Days left in ' + qShort(m.anchor), String(m.dl),
+      m.inProgress ? 'day ' + (cur.len - m.dl) + ' of ' + cur.len : 'quarter closed'));
+    var showCurPct = pct && cur.hasPct;
+    kpis.appendChild(kpi((cur.endingIsPlan ? 'To plan' : 'Booked') + ' ' + qShort(m.anchor) + (m.inProgress ? ' QTD' : ''),
+      showCurPct ? fmtPct(curPct) : fmtMoneyShort(cur.final),
+      showCurPct ? [fmtMoneyShort(cur.final) + ' of ' + fmtMoneyShort(cur.ending) + ' ' + endingLabel]
+          : [cur.count + (cur.count === 1 ? ' deal' : ' deals') + (cur.endingIsPlan ? ' · ' + fmtPct(curPct) + ' of plan' : '')],
+      cur.count ? function () { openBookings('Closed won · ' + m.anchor, cur.deals); } : null));
+    kpis.appendChild(kpi('Prior-5 avg, same point', pct ? fmtPct(avgPct) : fmtMoneyShort(avg$),
+      pct ? (cur.hasPct ? [ragPill(curPct, avgPct), ' of final'] : 'of final, on average') : [ragPill(cur.final, avg$)]));
+    kpis.appendChild(kpi(qShort(prev.key) + ', same point', pct ? fmtPct(prevPct) : fmtMoneyShort(prev.atDL(m.dl)),
+      pct ? (cur.hasPct ? [ragPill(curPct, prevPct), ' of final'] : 'of its final') : [ragPill(cur.final, prev.atDL(m.dl))]));
+    if (m.inProgress) {
+      kpis.appendChild(kpi('Run-rate finish',
+        m.projection == null ? '—' : (showCurPct ? fmtPct(m.projection / cur.ending) : fmtMoneyShort(m.projection)),
+        m.projection == null ? 'no prior bookings'
+          : (showCurPct ? fmtMoneyShort(m.projection) + ' vs ' + endingLabel
+                 : 'prior 5 had ' + fmtPct(m.shareByDL) + ' of final with ' + dlLabel(m.dl))));
+      var pipeAmt = m.openPipe.reduce(function (a, d) { return a + d.amount; }, 0);
+      var gap = cur.endingIsPlan ? cur.ending - cur.final : null;
+      kpis.appendChild(kpi('Open pipe, ' + qShort(m.anchor) + ' close', fmtMoneyShort(pipeAmt),
+        m.openPipe.length + ' deals · ' + (gap == null ? 'coverage pending targets'
+          : (gap > 0 ? (pipeAmt / gap).toFixed(1) + 'x coverage of gap' : 'plan already met')),
+        m.openPipe.length ? function () {
+          openModal('Open deals closing ' + m.anchor, filterMeta(), {
+            columns: OPEN_DEAL_COLUMNS, rows: m.openPipe, sort: { key: 'amount', dir: -1 }, sumKey: 'amount', noun: 'deals',
+            searchPlaceholder: 'Search deal, owner, stage…', fileName: 'vetro-open-deals-' + m.anchor
+          });
+        } : null));
+    } else {
+      kpis.appendChild(kpi('Prior-5 avg final', fmtMoneyShort(m.avgFinal), [ragPill(cur.final, m.avgFinal)]));
+    }
+
+    renderPacingChart(m);
+    renderPacingTable(m);
+  }
+
+  // Round axis: pick a 1/2/2.5/5 x 10^k step giving ~4 gridlines.
+  function niceAxis(v) {
+    if (!(v > 0)) v = 1;
+    var raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (k) { return k * p; }).find(function (st) { return st >= raw; });
+    return { step: step, max: step * Math.ceil(v / step - 1e-9) };
+  }
+
+  function renderPacingChart(m) {
+    var svg = document.getElementById('pacingChart');
+    var NS = 'http://www.w3.org/2000/svg';
+    var W = 1000, H = 300, L = 62, R = 120, T = 14, B = 34, MAXDL = 92;
+    var pct = state.pacingUnit === 'pct';
+    var cur = m.cur;
+    function s(tag, attrs, txt) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (txt != null) e.textContent = txt;
+      return e;
+    }
+    var val = function (q, dl) { return pct ? (q.pctAtDL(dl) || 0) : q.atDL(dl); };
+    var avg = function (dl) { return pct ? (m.avgPctAtDL(dl) || 0) : m.avgAtDL(dl); };
+    var fmtAxis = function (v) {
+      if (pct) return Math.round(v * 100) + '%';
+      return v >= 1e6 ? '$' + parseFloat((v / 1e6).toFixed(2)) + 'M' : fmtMoneyShort(v);
+    };
+    var fmtVal = function (v) { return pct ? fmtPct(v) : fmtMoneyShort(v); };
+    var peak = Math.max.apply(null, m.quarters.map(function (q) { return val(q, 0); }).concat([avg(0), pct ? 1 : 0]));
+    var axis = niceAxis(peak), yMax = axis.max;
+    var x = function (dl) { return L + (1 - dl / MAXDL) * (W - L - R); };
+    var y = function (v) { return T + (1 - v / yMax) * (H - T - B); };
+    svg.innerHTML = '';
+
+    for (var v = 0; v <= yMax + yMax * 1e-6; v += axis.step) {
+      svg.appendChild(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--border)', 'stroke-width': 1 }));
+      svg.appendChild(s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, fmtAxis(v)));
+    }
+    if (pct) svg.appendChild(s('line', { x1: L, x2: W - R, y1: y(1), y2: y(1), stroke: 'var(--ink-faint)', 'stroke-width': 1, 'stroke-dasharray': '1 3' }));
+    [90, 75, 60, 45, 30, 15, 0].forEach(function (dl) {
+      svg.appendChild(s('text', { x: x(dl), y: H - 12, 'text-anchor': 'middle' }, dl === 90 ? '90 days left' : String(dl)));
     });
 
-    document.getElementById('modalFoot').textContent =
-      sorted.length + (sorted.length === 1 ? ' deal' : ' deals') + '  ·  ' + fmtMoney.format(totalAmount) + ' total';
+    function stepPath(q) {
+      var p = 'M' + x(q.len) + ',' + y(0);
+      for (var d = 1; d <= q.lastDay; d++) { var dl = q.len - d; p += 'H' + x(dl) + 'V' + y(val(q, dl)); }
+      return p;
+    }
+    m.priors.forEach(function (q) {
+      var hot = state.hoverQuarter === q.key;
+      svg.appendChild(s('path', {
+        d: stepPath(q), fill: 'none', stroke: hot ? 'var(--ink-secondary)' : 'var(--ink-faint)',
+        'stroke-width': hot ? 2.5 : 1.5, opacity: state.hoverQuarter && !hot ? 0.25 : (hot ? 1 : 0.55), 'stroke-linejoin': 'round'
+      }));
+      if (hot) svg.appendChild(s('text', { x: x(0) + 8, y: y(val(q, 0)) + 4, class: 'end-label' }, qShort(q.key) + ' ' + fmtVal(val(q, 0))));
+    });
+    var avgD = '';
+    for (var dl = MAXDL - 1; dl >= 0; dl--) avgD += (avgD ? 'L' : 'M') + x(dl) + ',' + y(avg(dl));
+    svg.appendChild(s('path', { d: avgD, fill: 'none', stroke: 'var(--accent-2)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+    if (!state.hoverQuarter) svg.appendChild(s('text', { x: x(0) + 8, y: y(avg(0)) + 4, class: 'end-label' }, 'Avg ' + fmtVal(avg(0))));
+    if (m.inProgress) {
+      svg.appendChild(s('line', { x1: x(m.dl), x2: x(m.dl), y1: T, y2: H - B, stroke: 'var(--ink-faint)', 'stroke-dasharray': '2 3' }));
+    }
+    var drawCur = !pct || cur.hasPct;
+    if (drawCur) {
+      svg.appendChild(s('path', { d: stepPath(cur), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+      var cy = y(val(cur, m.dl));
+      svg.appendChild(s('circle', { cx: x(m.dl), cy: cy, r: 5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+      var labelY = cy + 4;
+      if (m.dl <= 2 && Math.abs(labelY - (y(avg(0)) + 4)) < 14) labelY += 16;
+      svg.appendChild(s('text', { x: x(m.dl) + 10, y: labelY, class: 'end-label' }, qShort(cur.key) + ' ' + fmtVal(val(cur, m.dl))));
+    }
 
-    overlay.hidden = false;
+    var cross = s('line', { y1: T, y2: H - B, stroke: 'var(--ink-secondary)', 'stroke-width': 1, visibility: 'hidden' });
+    svg.appendChild(cross);
+    var hit = s('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+    svg.appendChild(hit);
+    var tip = document.getElementById('pacingTip');
+    var wrap = document.getElementById('pacingWrap');
+    hit.addEventListener('mousemove', function (e) {
+      var rect = svg.getBoundingClientRect();
+      var px = (e.clientX - rect.left) * (W / rect.width);
+      var dlh = Math.max(0, Math.min(MAXDL - 1, Math.round((1 - (px - L) / (W - L - R)) * MAXDL)));
+      cross.setAttribute('x1', x(dlh)); cross.setAttribute('x2', x(dlh)); cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = '';
+      tip.appendChild(text('div', 'tip-head', dlLabel(dlh) + ' in quarter'));
+      var rowsT = [];
+      if (drawCur && (dlh >= m.dl || !m.inProgress)) rowsT.push({ k: qShort(cur.key), usd: cur.atDL(dlh), pct: cur.pctAtDL(dlh), now: true, sw: 'border-top-color:var(--accent)' });
+      rowsT.push({ k: 'Prior-5 avg', usd: m.avgAtDL(dlh), pct: m.avgPctAtDL(dlh), sw: 'border-top-color:var(--accent-2);border-top-style:dashed' });
+      rowsT.push('sep');
+      m.priors.forEach(function (q) { rowsT.push({ k: qShort(q.key), usd: q.atDL(dlh), pct: q.pctAtDL(dlh), sw: '' }); });
+      rowsT.forEach(function (r) {
+        if (r === 'sep') { tip.appendChild(el('div', { class: 'tip-sep' })); return; }
+        var main = pct ? fmtPct(r.pct) : fmtMoneyShort(r.usd);
+        var second = pct ? fmtMoneyShort(r.usd) : fmtPct(r.pct);
+        tip.appendChild(el('div', { class: 'tip-row' + (r.now ? ' now' : '') }, [
+          el('span', { class: 'sw', style: r.sw }), text('span', 'k', r.k), text('span', 'v', main), text('span', 'v2', second)
+        ]));
+      });
+      tip.hidden = false;
+      var wr = wrap.getBoundingClientRect();
+      var left = e.clientX - wr.left + 14;
+      if (left + tip.offsetWidth > wr.width - 8) left = e.clientX - wr.left - tip.offsetWidth - 14;
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(4, e.clientY - wr.top - tip.offsetHeight / 2) + 'px';
+    });
+    hit.addEventListener('mouseleave', function () { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); });
+
+    var legend = document.getElementById('pacingLegend');
+    legend.innerHTML = '';
+    if (drawCur) legend.appendChild(el('span', {}, [el('span', { class: 'sw', style: 'border-color:var(--accent)' }),
+      document.createTextNode(qShort(cur.key) + (pct && cur.endingIsPlan ? ' (vs plan)' : ''))]));
+    legend.appendChild(el('span', {}, [el('span', { class: 'sw', style: 'border-color:var(--accent-2);border-top-style:dashed' }), document.createTextNode('Prior-5 average')]));
+    legend.appendChild(el('span', {}, [el('span', { class: 'sw', style: 'border-color:var(--ink-faint);border-top-width:1.5px' }), document.createTextNode('Prior quarters (hover a row in Quarter detail to isolate one)')]));
+  }
+
+  function renderPacingTable(m) {
+    var at = m.inProgress ? 'At ' + dlLabel(m.dl) : 'At quarter end';
+    var anyPlan = m.quarters.some(function (q) { return q.plan != null; });
+    var cols = [
+      { key: 'key', label: 'Quarter', type: 'text', value: function (q) { return q.key; } },
+      { key: 'atNow', label: at, type: 'money', value: function (q) { return q.atDL(m.dl); } },
+      { key: 'pctNow', label: '% of ending value', type: 'pct', value: function (q) { return q.pctAtDL(m.dl); } },
+      { key: 'final', label: 'Final / QTD', type: 'money' }
+    ];
+    if (anyPlan) cols.push({ key: 'plan', label: 'Plan', type: 'money' },
+      { key: 'toPlan', label: '% to plan', type: 'pct', value: function (q) { return q.plan ? q.final / q.plan : null; } });
+    if (state.pipeline === 'combined') cols.push(
+      { key: 'newBiz', label: 'New Business', type: 'money' },
+      { key: 'expansion', label: 'Expansion', type: 'money' });
+    cols.push({ key: 'count', label: 'Deals', type: 'num' });
+    dataTable(document.getElementById('pacingTable'), {
+      columns: cols, rows: m.quarters, sort: { key: 'key', dir: -1 }, search: false, noun: 'quarters',
+      fileName: 'vetro-bookings-pacing',
+      rowClass: function (q) { return q.isAnchor ? 'is-anchor' : ''; },
+      onRowClick: function (q) { openBookings('Closed won · ' + q.key, q.deals); },
+      onRowHover: function (q) {
+        var k = q && !q.isAnchor ? q.key : null;
+        if (k === state.hoverQuarter) return;
+        state.hoverQuarter = k;
+        renderPacingChart(m);
+      }
+    });
+  }
+
+  function renderAll() {
+    renderMatrix();
+    renderPacing();
   }
 
   function closeDrillDown() { document.getElementById('overlay').hidden = true; }
@@ -839,17 +1498,30 @@
     Array.from(this.querySelectorAll('button')).forEach(function (b) { b.classList.remove('active'); });
     btn.classList.add('active');
     state.pipeline = btn.getAttribute('data-pipeline');
-    renderMatrix();
+    renderAll();
   });
 
   document.getElementById('quarterSelect').addEventListener('change', function (e) {
     state.quarter = e.target.value;
-    renderMatrix();
+    renderAll();
   });
 
   document.getElementById('ownerSelect').addEventListener('change', function (e) {
     state.owner = e.target.value;
-    renderMatrix();
+    renderAll();
+  });
+
+  document.getElementById('unitControl').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-unit]');
+    if (!btn) return;
+    Array.from(this.querySelectorAll('button')).forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    state.pacingUnit = btn.getAttribute('data-unit');
+    renderPacing();
+  });
+
+  document.getElementById('allDealsBtn').addEventListener('click', function () {
+    openDrillDown('all stages', 'all ages', filteredDeals());
   });
 
   async function loadData() {
@@ -859,6 +1531,27 @@
     var dealsRes = await sb.from('matrix_deals').select('*').limit(5000);
     if (dealsRes.error) throw new Error(dealsRes.error.message);
     state.deals = (dealsRes.data || []).map(rowToDeal);
+
+    // Closed-won actuals for pacing: 8 quarters back covers the anchor plus its
+    // prior 5 even when a past close quarter is selected. Paged, since
+    // PostgREST caps a single response at 1000 rows.
+    var since = new Date(qStart(qShift(CURRENT_Q, -8))).toISOString();
+    var bookings = [], size = 1000;
+    for (var from = 0; ; from += size) {
+      var bRes = await sb.from('bookings_deals')
+        .select('hubspot_deal_id,deal_name,company_name,motion,amount,close_date,owner_name')
+        .gte('close_date', since).order('hubspot_deal_id').range(from, from + size - 1);
+      if (bRes.error) throw new Error(bRes.error.message);
+      bookings = bookings.concat(bRes.data || []);
+      if (!bRes.data || bRes.data.length < size) break;
+    }
+    state.bookings = bookings.map(rowToBooking).filter(function (b) { return isFinite(b.closeMs); });
+
+    // Plan targets: optional. Until a matrix_targets table exists (or while it
+    // is empty) the request errors or returns nothing, and pacing falls back to
+    // the prior-5 average as the current quarter's ending value.
+    var tRes = await sb.from('matrix_targets').select('quarter,motion,owner_name,amount').limit(5000);
+    state.targets = tRes.error ? [] : (tRes.data || []);
 
     var metaRes = await sb.from('matrix_meta').select('payload').eq('key', 'last_refresh').maybeSingle();
     if (metaRes.error) throw new Error(metaRes.error.message);
@@ -896,7 +1589,7 @@
       await loadData();
       renderFilterOptions();
       renderRefreshBadge();
-      renderMatrix();
+      renderAll();
     } catch (err) {
       document.getElementById('matrixTable').outerHTML =
         '<div class="empty-state"><div class="glyph">Error</div><h2>Could not load data</h2><p>' +
