@@ -62,6 +62,17 @@ const PIPELINES = {
     },
   },
 };
+// hs_manual_forecast_category option value -> label, per VETRO's deal property
+// definition (hubspot-audit/properties_deals.json, Chief of Staff repo). Unknown
+// values fall back to the raw value so a new option shows up instead of vanishing;
+// blank stays null (the page shows it as "Uncategorized").
+const FORECAST_CATEGORY_LABELS = {
+  COMMIT: "Commit",
+  Gut1: "Gut",
+  PIPELINE: "Upside",
+  OMIT: "Not forecasted",
+  CLOSED: "Closed won",
+};
 const EXCLUDED_STAGE_IDS = ["closedwon", "closedlost", "13172525", "1067329317", "1067329318"];
 
 const AGE_BUCKETS = [
@@ -132,7 +143,7 @@ async function main() {
             ],
           },
         ],
-        properties: ["dealname", "amount", "dealstage", "pipeline", "createdate", "closedate", "hubspot_owner_id"],
+        properties: ["dealname", "amount", "dealstage", "pipeline", "createdate", "closedate", "hubspot_owner_id", "hs_manual_forecast_category"],
         limit: 100,
       };
       if (after) body.after = after;
@@ -173,6 +184,9 @@ async function main() {
           age_bucket: ageDays == null ? null : ageBucket(ageDays),
           owner_name: p.hubspot_owner_id ? ownerNames[p.hubspot_owner_id] || "Unassigned" : "Unassigned",
           owner_id: p.hubspot_owner_id || null,
+          forecast_category: p.hs_manual_forecast_category
+            ? FORECAST_CATEGORY_LABELS[p.hs_manual_forecast_category] || p.hs_manual_forecast_category
+            : null,
           last_refreshed: startedAt,
         };
       })

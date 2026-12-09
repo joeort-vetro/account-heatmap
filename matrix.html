@@ -200,7 +200,7 @@
     color: #fff;
   }
 
-  select.quarter-select, select.owner-select {
+  select.quarter-select, select.owner-select, select.forecast-select {
     font-family: 'Raleway', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
@@ -585,6 +585,7 @@
     </div>
     <select id="quarterSelect" class="quarter-select" aria-label="Quarter"></select>
     <select id="ownerSelect" class="owner-select" aria-label="Owner"></select>
+    <select id="forecastSelect" class="forecast-select" aria-label="Forecast category"></select>
     <button class="sign-out" id="signOutBtn">Sign out</button>
   </div>
 
@@ -697,7 +698,8 @@
     lastRefresh: null,
     pipeline: 'combined',
     quarter: null,
-    owner: ''
+    owner: '',
+    forecast: ''
   };
 
   var fmtMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -733,7 +735,8 @@
       amount: Number(r.amount) || 0,
       closeDate: r.close_date,
       closeQuarter: r.close_quarter,
-      ownerName: r.owner_name || 'Unassigned'
+      ownerName: r.owner_name || 'Unassigned',
+      forecastCategory: r.forecast_category || UNCATEGORIZED
     };
   }
 
@@ -766,6 +769,13 @@
   function dayOfQ(ms, key) { return Math.floor((ms - qStart(key)) / DAY) + 1; }
   var CURRENT_Q = qOf(Date.now());
   var PIPELINE_LABEL = { new_business: 'New Business', expansion: 'Expansion' };
+  // HubSpot Forecast category (hs_manual_forecast_category), most to least committed.
+  // Blank in HubSpot shows as Uncategorized so those deals can be found and fixed.
+  var UNCATEGORIZED = 'Uncategorized';
+  var FORECAST_ORDER = ['Commit', 'Gut', 'Upside', 'Not forecasted', UNCATEGORIZED];
+  function forecastRank(c) { var i = FORECAST_ORDER.indexOf(c); return i === -1 ? FORECAST_ORDER.length - 1 : i; }
+  // Open-deal filter shared by the matrix and the pacing tile's open pipe.
+  function matchesForecast(d) { return !state.forecast || d.forecastCategory === state.forecast; }
   var HUBSPOT_DEAL_URL = 'https://app.hubspot.com/contacts/8186371/record/0-3/';
   function fmtDate(iso) {
     if (!iso) return '';
@@ -778,6 +788,7 @@
       if (state.pipeline !== 'combined' && d.pipeline !== state.pipeline) return false;
       if (state.quarter && d.closeQuarter !== state.quarter) return false;
       if (state.owner && d.ownerName !== state.owner) return false;
+      if (!matchesForecast(d)) return false;
       return true;
     });
   }
@@ -834,6 +845,18 @@
     });
     oSel.value = owners.indexOf(prevOwner) !== -1 ? prevOwner : '';
     state.owner = oSel.value;
+
+    var cats = Array.from(new Set(state.deals.map(function (d) { return d.forecastCategory; })))
+      .sort(function (a, b) { return forecastRank(a) - forecastRank(b) || a.localeCompare(b); });
+    var fSel = document.getElementById('forecastSelect');
+    var prevCat = fSel.value;
+    fSel.innerHTML = '';
+    fSel.appendChild(el('option', { value: '' }, [document.createTextNode('All forecast categories')]));
+    cats.forEach(function (c) {
+      fSel.appendChild(el('option', { value: c }, [document.createTextNode(c)]));
+    });
+    fSel.value = cats.indexOf(prevCat) !== -1 ? prevCat : '';
+    state.forecast = fSel.value;
   }
 
   function renderMatrix() {
@@ -1128,6 +1151,7 @@
     var parts = [state.pipeline === 'combined' ? 'Combined' : PIPELINE_LABEL[state.pipeline]];
     if (extra) parts.push(extra);
     if (state.owner) parts.push(state.owner);
+    if (state.forecast && extra !== 'closed won') parts.push(state.forecast);
     return parts.join(' · ');
   }
 
@@ -1145,6 +1169,7 @@
     { key: 'dealName', label: 'Deal', type: 'text', render: dealLink },
     { key: 'pipeline', label: 'Pipeline', type: 'text', filter: true, value: function (r) { return PIPELINE_LABEL[r.pipeline]; } },
     { key: 'stageLabel', label: 'Stage', type: 'text', filter: true },
+    { key: 'forecastCategory', label: 'Forecast category', type: 'text', filter: true },
     { key: 'ownerName', label: 'Owner', type: 'text', filter: true },
     { key: 'closeDate', label: 'Close date', type: 'date', cls: function (r) { return r.closeDate && Date.parse(r.closeDate) < Date.now() ? 'warn' : ''; } },
     { key: 'ageDays', label: 'Age (days)', type: 'num', cls: function (r) { return r.ageDays >= 226 ? 'warn' : ''; } },
@@ -1246,6 +1271,7 @@
     var openPipe = state.deals.filter(function (d) {
       if (state.pipeline !== 'combined' && d.pipeline !== state.pipeline) return false;
       if (state.owner && d.ownerName !== state.owner) return false;
+      if (!matchesForecast(d)) return false;
       return d.closeQuarter === anchor;
     });
     return {
@@ -1508,6 +1534,11 @@
 
   document.getElementById('ownerSelect').addEventListener('change', function (e) {
     state.owner = e.target.value;
+    renderAll();
+  });
+
+  document.getElementById('forecastSelect').addEventListener('change', function (e) {
+    state.forecast = e.target.value;
     renderAll();
   });
 
