@@ -1,0 +1,23 @@
+name: Daily HubSpot pull (merger risk)
+
+on:
+  schedule:
+    # Backup only. The primary trigger is Supabase pg_cron (dispatch-pull-hubspot-merger-risk, 10:15 UTC).
+    - cron: "47 9 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run pull:merger-risk
+        env:
+          HUBSPOT_PRIVATE_APP_TOKEN: ${{ secrets.HUBSPOT_PRIVATE_APP_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

@@ -7,7 +7,8 @@
   "scripts": {
     "pull": "node pull-hubspot.mjs",
     "pull:matrix": "node pull-hubspot-matrix.mjs",
-    "pull:bookings": "node pull-hubspot-bookings.mjs"
+    "pull:bookings": "node pull-hubspot-bookings.mjs",
+    "pull:merger-risk": "node pull-hubspot-merger-risk.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4"
