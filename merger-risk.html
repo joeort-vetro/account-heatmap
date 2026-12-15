@@ -15,10 +15,7 @@
   .gate button { background:var(--accent); color:#fff; border:none; border-radius:9px; padding:11px 22px; font:500 14px 'Raleway', system-ui, sans-serif; cursor:pointer; }
   .gate button:hover { background:var(--accent-strong); }
   .err { color:var(--warning); font-size:13px; max-width:460px; }
-  .bar { position:fixed; top:0; left:0; right:0; height:34px; display:flex; align-items:center; justify-content:flex-end; gap:14px;
-    padding:0 16px; font-size:12px; color:var(--ink-secondary); background:#fff; border-bottom:1px solid #d6e0dd; z-index:2; }
-  .bar button { background:none; border:1px solid #d6e0dd; border-radius:7px; padding:3px 10px; font:500 12px 'Raleway', system-ui, sans-serif; color:var(--ink); cursor:pointer; }
-  iframe { position:fixed; top:34px; left:0; width:100%; height:calc(100% - 34px); border:0; background:#fff; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#fff; }
   footer { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; color:var(--ink-secondary); padding:16px; }
   footer img { height:18px; }
 </style>
@@ -33,7 +30,6 @@
 </div>
 <footer id="foot"><span>Prepared by</span><a href="https://www.revopsinflection.com" target="_blank" rel="noopener"><img src="ri-logo-black.png" alt="RevOps Inflection"></a></footer>
 
-<div class="bar" id="bar" hidden><span id="built"></span><button id="signOutBtn">Sign out</button></div>
 <iframe id="page" title="VETRO Merger Risk" hidden></iframe>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -46,7 +42,7 @@
   var el = function (id) { return document.getElementById(id); };
 
   function showGate(msg) {
-    el('gate').hidden = false; el('foot').hidden = false; el('bar').hidden = true; el('page').hidden = true;
+    el('gate').hidden = false; el('foot').hidden = false; el('page').hidden = true;
     el('gateErr').hidden = !msg; el('gateErr').textContent = msg || '';
   }
 
@@ -54,7 +50,22 @@
     var res = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
     if (res.error) showGate(res.error.message);
   });
-  el('signOutBtn').addEventListener('click', function () { sb.auth.signOut(); });
+
+  // Build time and Sign out sit inside the page's own header (srcdoc is same-origin), so there is no second bar.
+  var builtText = '';
+  el('page').addEventListener('load', function () {
+    var doc = el('page').contentDocument, header = doc && doc.querySelector('header');
+    if (!header) return;
+    var box = doc.createElement('div'), built = doc.createElement('span'), out = doc.createElement('button');
+    box.style.cssText = 'float:right;display:flex;align-items:center;gap:12px;margin-left:16px;font-size:12px;color:#9cb6c2';
+    out.style.cssText = 'background:none;border:1px solid #9cb6c2;border-radius:7px;padding:4px 11px;font:inherit;font-weight:600;color:#fff;cursor:pointer';
+    built.textContent = builtText;
+    out.type = 'button';
+    out.textContent = 'Sign out';
+    out.addEventListener('click', function () { sb.auth.signOut(); });
+    box.append(built, out);
+    header.prepend(box);
+  });
 
   var booted = false;
   async function boot(session) {
@@ -65,8 +76,8 @@
     if (r.error) { booted = false; showGate('Could not load the page: ' + r.error.message); return; }
     if (!r.data) { booted = false; showGate('No access. Sign in with a @vetrofibermap.com account.'); return; }
     var p = r.data.payload;
-    el('gate').hidden = true; el('foot').hidden = true; el('bar').hidden = false; el('page').hidden = false;
-    el('built').textContent = 'Built ' + new Date(p.built_at).toLocaleString() + ' (' + p.label + ')';
+    el('gate').hidden = true; el('foot').hidden = true; el('page').hidden = false;
+    builtText = 'Built ' + new Date(p.built_at).toLocaleString() + ' (' + p.label + ')';
     el('page').srcdoc = p.html;
   }
   sb.auth.onAuthStateChange(function (_e, session) { boot(session); });
