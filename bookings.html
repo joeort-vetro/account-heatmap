@@ -322,7 +322,8 @@
 (function () {
   'use strict';
 
-  // Reads bookings_deals / bookings_meta (nightly pull-hubspot-bookings.mjs) and
+  // Reads the closed_won rows of matrix_deals, plus matrix_meta (both written by the
+  // nightly pull-hubspot-matrix.mjs; bookings rules in lib/bookings.mjs), and
   // tam_state_market (loaded from the 2027 TAM model) from the same Supabase
   // project, behind the same @vetrofibermap.com Google sign-in as index.html.
   // Every bookings number is summed client-side from the same deal rows the
@@ -410,7 +411,7 @@
   function rowToDeal(r) {
     return {
       id: r.hubspot_deal_id, name: r.deal_name, company: r.company_name || '(no company)', motion: r.motion,
-      amount: Number(r.amount) || 0, closeDate: r.close_date ? new Date(r.close_date) : null, year: r.close_year,
+      amount: Number(r.amount) || 0, closeDate: r.close_date ? new Date(r.close_date) : null, year: r.close_date ? new Date(r.close_date).getUTCFullYear() : null,
       isUS: !!r.is_us, state: r.state_code, country: r.country || 'Unknown', market: r.market || 'Other',
       owner: (!r.owner_name || r.owner_name === 'Unassigned') ? 'Former reps' : r.owner_name,
       ownerActive: (!r.owner_name || r.owner_name === 'Unassigned') ? false : r.owner_active
@@ -932,10 +933,12 @@
     renderReps();
   }
 
-  async function fetchAll(table) {
+  async function fetchAll(table, orderBy, status) {
     var rows = [], from = 0, size = 1000;
     while (true) {
-      var res = await sb.from(table).select('*').order(table === 'bookings_deals' ? 'hubspot_deal_id' : 'id').range(from, from + size - 1);
+      var q = sb.from(table).select('*');
+      if (status) q = q.eq('status', status);
+      var res = await q.order(orderBy).range(from, from + size - 1);
       if (res.error) throw new Error(res.error.message);
       rows = rows.concat(res.data || []);
       if (!res.data || res.data.length < size) break;
@@ -944,8 +947,8 @@
     return rows;
   }
   async function loadData() {
-    var parts = await Promise.all([fetchAll('bookings_deals'), fetchAll('tam_state_market'),
-      sb.from('bookings_meta').select('payload').eq('key', 'last_refresh').maybeSingle()]);
+    var parts = await Promise.all([fetchAll('matrix_deals', 'hubspot_deal_id', 'closed_won'), fetchAll('tam_state_market', 'id'),
+      sb.from('matrix_meta').select('payload').eq('key', 'last_refresh').maybeSingle()]);
     S.deals = parts[0].map(rowToDeal);
     S.tam = parts[1].map(rowToTam);
     if (parts[2].error) throw new Error(parts[2].error.message);

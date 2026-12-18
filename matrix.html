@@ -638,7 +638,7 @@
         <summary>Quarter detail <span class="hint">6 quarters &middot; click a row for its deals</span></summary>
         <div id="pacingTable"></div>
       </details>
-      <p class="footnote" id="pacingNote">Actuals = the Bookings page's closed-won rows (same nightly pull, same definitions): New Business = New Business Pipe closed won; Expansion = Expansion Pipe closed-won Upsell plus Renewal Pipe Mid-Contract/Upsell net recurring change. Excludes renewals, price increases, downgrades and future-dated closes. Quarters are calendar quarters on close date, lined up by days left so quarter-end pushes align. % of ending value = cumulative bookings &divide; the quarter's final bookings; the current quarter is left out of the % view until plan is loaded, then shows % to plan. Flags: green = at or ahead of the comparison, amber = up to 15% behind, red = more than 15% behind. Projection = booked to date &divide; the share of final bookings the prior 5 quarters had reached with the same days left; it is a run-rate, not a forecast.</p>
+      <p class="footnote" id="pacingNote">Actuals = closed-won deals from the same HubSpot pull as the matrix, defined as on the Bookings page: New Business = New Business Pipe closed won; Expansion = Expansion Pipe closed-won Upsell plus Renewal Pipe Mid-Contract/Upsell net recurring change. Excludes renewals, price increases, downgrades and future-dated closes. Quarters are calendar quarters on close date, lined up by days left so quarter-end pushes align. % of ending value = cumulative bookings &divide; the quarter's final bookings; the current quarter is left out of the % view until plan is loaded, then shows % to plan. Flags: green = at or ahead of the comparison, amber = up to 15% behind, red = more than 15% behind. Projection = booked to date &divide; the share of final bookings the prior 5 quarters had reached with the same days left; it is a run-rate, not a forecast.</p>
     </div>
   </section>
 
@@ -740,10 +740,8 @@
     };
   }
 
-  // Closed-won actuals come from bookings_deals (written nightly by
-  // pull-hubspot-bookings.mjs for bookings.html). Reusing those rows keeps one
-  // definition of "bookings" across both pages. motion new_logo maps to the
-  // matrix's new_business pipeline toggle.
+  // Closed-won rows of matrix_deals, as defined in lib/bookings.mjs (the same rows
+  // bookings.html reads). motion new_logo maps to the new_business pipeline toggle.
   function rowToBooking(r) {
     var ms = Date.parse(r.close_date);
     return {
@@ -1555,28 +1553,28 @@
     openDrillDown('all stages', 'all ages', filteredDeals());
   });
 
-  async function loadData() {
-    // PostgREST caps a single request at 1000 rows -- open-deal volume here
-    // (~150 as of the last build) is comfortably under that, but request the
-    // max explicitly so a future volume increase doesn't silently truncate.
-    var dealsRes = await sb.from('matrix_deals').select('*').limit(5000);
-    if (dealsRes.error) throw new Error(dealsRes.error.message);
-    state.deals = (dealsRes.data || []).map(rowToDeal);
-
-    // Closed-won actuals for pacing: 8 quarters back covers the anchor plus its
-    // prior 5 even when a past close quarter is selected. Paged, since
-    // PostgREST caps a single response at 1000 rows.
-    var since = new Date(qStart(qShift(CURRENT_Q, -8))).toISOString();
-    var bookings = [], size = 1000;
+  // Paged: PostgREST caps a single response at 1000 rows.
+  async function fetchDeals(status, columns, closedSince) {
+    var rows = [], size = 1000;
     for (var from = 0; ; from += size) {
-      var bRes = await sb.from('bookings_deals')
-        .select('hubspot_deal_id,deal_name,company_name,motion,amount,close_date,owner_name')
-        .gte('close_date', since).order('hubspot_deal_id').range(from, from + size - 1);
-      if (bRes.error) throw new Error(bRes.error.message);
-      bookings = bookings.concat(bRes.data || []);
-      if (!bRes.data || bRes.data.length < size) break;
+      var q = sb.from('matrix_deals').select(columns).eq('status', status);
+      if (closedSince) q = q.gte('close_date', closedSince);
+      var res = await q.order('hubspot_deal_id').range(from, from + size - 1);
+      if (res.error) throw new Error(res.error.message);
+      rows = rows.concat(res.data || []);
+      if (!res.data || res.data.length < size) return rows;
     }
-    state.bookings = bookings.map(rowToBooking).filter(function (b) { return isFinite(b.closeMs); });
+  }
+
+  async function loadData() {
+    // One table, one pull: open deals feed the grid, closed-won feeds pacing.
+    state.deals = (await fetchDeals('open', '*')).map(rowToDeal);
+
+    // 8 quarters back covers the pacing anchor plus its prior 5 even when a past
+    // close quarter is selected.
+    var since = new Date(qStart(qShift(CURRENT_Q, -8))).toISOString();
+    state.bookings = (await fetchDeals('closed_won', 'hubspot_deal_id,deal_name,company_name,motion,amount,close_date,owner_name', since))
+      .map(rowToBooking).filter(function (b) { return isFinite(b.closeMs); });
 
     // Plan targets: optional. Until a matrix_targets table exists (or while it
     // is empty) the request errors or returns nothing, and pacing falls back to
